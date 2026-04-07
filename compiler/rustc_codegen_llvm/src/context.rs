@@ -691,7 +691,7 @@ impl<'ll, 'tcx> CodegenCx<'ll, 'tcx> {
     pub(crate) fn add_ptrauth_elf_got_flag(&self) {
         llvm::add_module_flag_u32(
             self.llmod,
-            llvm::ModuleFlagMergeBehavior::Max,
+            llvm::ModuleFlagMergeBehavior::Error,
             "ptrauth-elf-got",
             1,
         );
@@ -700,7 +700,7 @@ impl<'ll, 'tcx> CodegenCx<'ll, 'tcx> {
     pub(crate) fn add_ptrauth_sign_personality_flag(&self) {
         llvm::add_module_flag_u32(
             self.llmod,
-            llvm::ModuleFlagMergeBehavior::Max,
+            llvm::ModuleFlagMergeBehavior::Error,
             "ptrauth-sign-personality",
             1,
         );

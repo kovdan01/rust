@@ -1,39 +1,8 @@
-use std::borrow::Cow;
-use std::collections::BTreeMap;
-
 use crate::spec::{
-    Arch, Cc, Env, FramePointer, LinkerFlavor, Lld, StackProbeType, Target, TargetMetadata,
-    TargetOptions, base,
+    Arch, Env, FramePointer, StackProbeType, Target, TargetMetadata, TargetOptions, base,
 };
 
 pub(crate) fn target() -> Target {
-    let pauthtest_sysroot = std::env::var("PAUTHTEST_SYSROOT").unwrap_or_default();
-
-    let pre_args = vec![
-        "-target".into(),
-        "aarch64-unknown-linux-pauthtest".into(),
-        "-fuse-ld=lld".into(),
-        Cow::Owned(format!("-L{}/usr/lib", pauthtest_sysroot)),
-        Cow::Owned(format!("--sysroot={}", pauthtest_sysroot).into()),
-    ];
-    let pre_link_args = BTreeMap::from([
-        (LinkerFlavor::Gnu(Cc::Yes, Lld::No), pre_args.clone()),
-        (LinkerFlavor::Gnu(Cc::Yes, Lld::Yes), pre_args),
-    ]);
-
-    let late_args = vec![
-        "-nostdlib".into(),
-        Cow::Owned(format!("-Wl,--dynamic-linker={}/usr/lib/libc.so", pauthtest_sysroot)),
-        Cow::Owned(format!("-Wl,--rpath={}/usr/lib", pauthtest_sysroot)),
-        Cow::Owned(format!("-Wl,{}/usr/lib/crt1.o", pauthtest_sysroot)),
-        Cow::Owned(format!("-Wl,{}/usr/lib/crti.o", pauthtest_sysroot)),
-        Cow::Owned(format!("-Wl,{}/usr/lib/crtn.o", pauthtest_sysroot)),
-    ];
-    let late_link_args = BTreeMap::from([
-        (LinkerFlavor::Gnu(Cc::Yes, Lld::No), late_args.clone()),
-        (LinkerFlavor::Gnu(Cc::Yes, Lld::Yes), late_args),
-    ]);
-
     Target {
         llvm_target: "aarch64-unknown-linux-pauthtest".into(),
         metadata: TargetMetadata {
@@ -48,16 +17,13 @@ pub(crate) fn target() -> Target {
 
         options: TargetOptions {
             env: Env::Pauthtest,
-            features: "+v8a,+outline-atomics,+pauth".into(),
+            features: "+v8.3a,+outline-atomics,+pauth".into(),
             max_atomic_width: Some(128),
             stack_probes: StackProbeType::Inline,
             crt_static_default: false,
             crt_static_respected: false,
             default_uwtable: true,
             dynamic_linking: true,
-            linker: Some("clang".into()),
-            pre_link_args,
-            late_link_args,
             has_rpath: true,
             position_independent_executables: true,
             // the AAPCS64 expects use of non-leaf frame pointers per

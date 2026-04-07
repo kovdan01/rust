@@ -3849,14 +3849,13 @@ impl Step for TestHelpers {
                 return;
             }
 
-            let pauthtest_sysroot = std::env::var("PAUTHTEST_SYSROOT").unwrap_or_default();
-            let status = Command::new("clang")
+            // TODO: assert builder.cc_tool(target).is_like_clang()
+
+            //let pauthtest_sysroot = std::env::var("PAUTHTEST_SYSROOT").unwrap_or_default();
+            let status = Command::new(builder.cc(target))
                 .arg("-target")
                 .arg(target.triple)
-                .arg("-fuse-ld=lld")
-                .arg(format!("--sysroot={}", pauthtest_sysroot))
-                .arg("-nostdlib")
-                .arg("-march=armv8.3-a")
+                .arg("-march=armv8.3-a+pauth")
                 .arg("-fPIC")
                 .arg("-shared")
                 .arg("-O0") // Use O0 to match what static library is compiled at.
